@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MDM4U Permutations and Combinations Checkpoint</title>
+  <style>
+    :root {
+      --bg: #f7f5ff;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-strong: #ffffff;
+      --ink: #1f2433;
+      --muted: #5d6475;
+      --accent: #6b7bff;
+      --accent-dark: #4f5fe0;
+      --accent-soft: rgba(107, 123, 255, 0.12);
+      --correct: #1f7a52;
+      --incorrect: #c24753;
+      --border: rgba(31, 36, 51, 0.12);
+      --shadow: 0 24px 50px rgba(70, 75, 120, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "SF Pro Rounded", "SF Pro Text", "Nunito", "Poppins", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 186, 214, 0.4), transparent 30%),
+        radial-gradient(circle at top right, rgba(186, 226, 255, 0.45), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(210, 255, 219, 0.45), transparent 36%),
+        linear-gradient(135deg, #f7f5ff 0%, #ffffff 55%, #f1f7ff 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+
+    .hero,
+    .question-card,
+    .summary {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -4rem -4rem auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(107, 123, 255, 0.25), transparent 68%);
+    }
+
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p,
+    .summary p {
+      margin: 0.4rem 0;
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    .scoreboard {
+      margin-top: 1.4rem;
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.7rem 1rem;
+      min-width: 180px;
+    }
+
+    .score-pill span {
+      display: block;
+    }
+
+    .score-pill .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .score-pill .value {
+      margin-top: 0.2rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .questions {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .question-card {
+      padding: 1.4rem;
+      animation: rise 0.5s ease both;
+    }
+
+    .question-head {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .topic {
+      display: inline-flex;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .type {
+      display: inline-flex;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 186, 214, 0.24);
+      color: #8a3d5b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .question-meta {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .question-card h2 {
+      margin: 0.25rem 0 0;
+      font-size: 1.15rem;
+      line-height: 1.45;
+    }
+
+    .choices {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .choice {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel-strong);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-2px);
+      border-color: rgba(31, 111, 95, 0.3);
+      box-shadow: 0 10px 20px rgba(31, 42, 32, 0.08);
+    }
+
+    .choice input {
+      margin-top: 0.15rem;
+      accent-color: var(--accent);
+      transform: scale(1.15);
+    }
+
+    .choice.correct {
+      border-color: rgba(23, 100, 59, 0.45);
+      background: rgba(23, 100, 59, 0.08);
+    }
+
+    .choice.incorrect {
+      border-color: rgba(163, 58, 42, 0.45);
+      background: rgba(163, 58, 42, 0.08);
+    }
+
+    .feedback {
+      min-height: 3.2rem;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 16px;
+      border: 1px dashed transparent;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .feedback.correct {
+      color: var(--correct);
+      border-color: rgba(23, 100, 59, 0.28);
+      background: rgba(23, 100, 59, 0.08);
+    }
+
+    .feedback.incorrect {
+      color: var(--incorrect);
+      border-color: rgba(163, 58, 42, 0.3);
+      background: rgba(163, 58, 42, 0.08);
+    }
+
+    .summary {
+      margin-top: 1.5rem;
+      padding: 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.9rem 1.25rem;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 1rem, 1120px);
+        padding-top: 1rem;
+      }
+
+      .hero,
+      .question-card,
+      .summary {
+        border-radius: 20px;
+      }
+
+      .question-card {
+        padding: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Permutations and Combinations Checkpoint</h1>
+      <p>This self-checking MDM4U activity mixes direct counting, real-world scenarios, and higher-order restrictions. You will see multiple choice, multi-select, and true/false items with instant feedback and explanations.</p>
+      <div class="scoreboard">
+        <div class="score-pill">
+          <span class="label">Correct Answers</span>
+          <span class="value" id="score">0 / 20</span>
+        </div>
+        <div class="score-pill">
+          <span class="label">Questions Answered</span>
+          <span class="value" id="answered">0 / 20</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="questions" id="questions"></section>
+
+    <section class="summary">
+      <div>
+        <p id="summary-text">Work through all twenty questions. You can change an answer at any time and the score will update automatically.</p>
+      </div>
+      <button id="reset-btn" type="button">Reset Activity</button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        topic: "Permutations",
+        type: "multiple-choice",
+        prompt: "How many different 3-letter arrangements can be made from the letters A, B, C with no repeats?",
+        choices: ["3", "6", "9", "12"],
+        answer: 1,
+        explanation: "Order matters and no repeats, so use 3! = 6."
+      },
+      {
+        topic: "Permutations",
+        type: "true-false",
+        prompt: "True or False: 5P2 = 20.",
+        choices: ["True", "False"],
+        answer: 0,
+        explanation: "5P2 = 5 x 4 = 20, so the statement is true."
+      },
+      {
+        topic: "Combinations",
+        type: "multiple-choice",
+        prompt: "How many different groups of 2 students can be chosen from 5 students?",
+        choices: ["10", "20", "5", "8"],
+        answer: 0,
+        explanation: "Order does not matter, so use 5C2 = 10."
+      },
+      {
+        topic: "Counting",
+        type: "multiple-choice",
+        prompt: "How many 4-digit codes are possible using digits 0-9 if repetition is allowed?",
+        choices: ["1,000", "10,000", "5,040", "2,520"],
+        answer: 1,
+        explanation: "Each of the 4 positions has 10 choices, so 10^4 = 10,000."
+      },
+      {
+        topic: "Combinations",
+        type: "multiple-choice",
+        prompt: "You choose 3 toppings from 6 options. How many different choices are possible?",
+        choices: ["15", "20", "120", "216"],
+        answer: 1,
+        explanation: "Order does not matter, so use 6C3 = 20."
+      },
+      {
+        topic: "Combinations",
+        type: "true-false",
+        prompt: "True or False: In combinations, order does not matter.",
+        choices: ["True", "False"],
+        answer: 0,
+        explanation: "Combinations count selections where order is irrelevant, so the statement is true."
+      },
+      {
+        topic: "Permutations",
+        type: "multiple-choice",
+        prompt: "How many different 3-person podiums (gold, silver, bronze) can be made from 6 finalists?",
+        choices: ["20", "60", "120", "216"],
+        answer: 2,
+        explanation: "Order matters for gold/silver/bronze, so 6P3 = 6 x 5 x 4 = 120."
+      },
+      {
+        topic: "Choosing the Method",
+        type: "multi-select",
+        prompt: "Which situations are permutations? Select all that apply.",
+        choices: [
+          "Arranging 5 books on a shelf",
+          "Selecting 3 pizza toppings",
+          "Awarding gold, silver, and bronze medals",
+          "Forming a committee of 4"
+        ],
+        answer: [0, 2],
+        explanation: "Permutations apply when order matters. Arrangements and medal positions care about order; toppings and committees do not."
+      },
+      {
+        topic: "Circular Permutations",
+        type: "multiple-choice",
+        prompt: "Seven friends sit around a round table. How many arrangements are possible if rotations count as the same?",
+        choices: ["720", "840", "6,048", "5,040"],
+        answer: 0,
+        explanation: "For circular arrangements, fix one person: (7 - 1)! = 6! = 720."
+      },
+      {
+        topic: "Distinguishable Objects",
+        type: "multiple-choice",
+        prompt: "How many distinct arrangements can be made from the letters in BOOK?",
+        choices: ["24", "12", "6", "8"],
+        answer: 1,
+        explanation: "There are 4 letters with O repeated twice. Count is 4! / 2! = 12."
+      },
+      {
+        topic: "Connections",
+        type: "true-false",
+        prompt: "True or False: 8C2 equals 8P2 divided by 2!.",
+        choices: ["True", "False"],
+        answer: 0,
+        explanation: "Each combination corresponds to 2! permutations, so 8C2 = 8P2 / 2!."
+      },
+      {
+        topic: "Restrictions",
+        type: "multiple-choice",
+        prompt: "How many 5-digit codes can be formed from digits 0-9 with no repetition?",
+        choices: ["10,000", "30,240", "60,480", "50,400"],
+        answer: 1,
+        explanation: "This is a permutation: 10P5 = 10 x 9 x 8 x 7 x 6 = 30,240."
+      },
+      {
+        topic: "Restrictions",
+        type: "multiple-choice",
+        prompt: "Eight students line up. Two particular students must stand together. How many lineups are possible?",
+        choices: ["8,640", "10,080", "5,040", "20,160"],
+        answer: 1,
+        explanation: "Treat the pair as one block: 7! ways, and the pair can switch places in 2 ways. Total 7! x 2 = 10,080."
+      },
+      {
+        topic: "Restrictions",
+        type: "multiple-choice",
+        prompt: "Six students line up. Two particular students must NOT stand together. How many lineups are possible?",
+        choices: ["240", "480", "600", "720"],
+        answer: 1,
+        explanation: "Total 6! = 720. Subtract arrangements where they are together: 5! x 2 = 240. So 720 - 240 = 480."
+      },
+      {
+        topic: "Distinguishable Objects",
+        type: "multi-select",
+        prompt: "When counting arrangements of BALLOON, which factorials belong in the denominator? Select all that apply.",
+        choices: [
+          "2! for the L's",
+          "2! for the O's",
+          "3! for the O's",
+          "2! for the N's"
+        ],
+        answer: [0, 1],
+        explanation: "BALLOON has L repeated twice and O repeated twice. Only the 2! for L and 2! for O are needed."
+      },
+      {
+        topic: "Restrictions",
+        type: "multiple-choice",
+        prompt: "How many ways can 8 books be arranged if 3 particular books must be together?",
+        choices: ["1,260", "2,520", "4,320", "7,200"],
+        answer: 2,
+        explanation: "Treat the 3 books as one block: 6! ways for the blocks, and 3! within the block. Total 6! x 3! = 4,320."
+      },
+      {
+        topic: "Circular Permutations",
+        type: "true-false",
+        prompt: "True or False: If rotations and reflections are considered the same (a necklace), then 6 beads have (6 - 1)! / 2 = 60 arrangements.",
+        choices: ["True", "False"],
+        answer: 0,
+        explanation: "For necklaces with distinct beads, count is (n - 1)! / 2. For n = 6, that is 120 / 2 = 60."
+      },
+      {
+        topic: "Combinations + Permutations",
+        type: "multiple-choice",
+        prompt: "A committee of 4 is chosen from 10 students, then a chair and vice-chair are selected from that committee. How many outcomes are possible?",
+        choices: ["210", "840", "2,520", "5,040"],
+        answer: 2,
+        explanation: "Choose the committee then assign roles: 10C4 x 4P2 = 210 x 12 = 2,520."
+      },
+      {
+        topic: "Circular Permutations",
+        type: "multi-select",
+        prompt: "Which scenarios use circular permutations? Select all that apply.",
+        choices: [
+          "People seated around a round table where rotations match",
+          "Students lining up at a doorway",
+          "Photos arranged around a circular frame where rotations match",
+          "Ranking the top three finishers in a race"
+        ],
+        answer: [0, 2],
+        explanation: "Circular permutations apply when objects go in a circle and rotations are considered the same."
+      },
+      {
+        topic: "Distinguishable Objects",
+        type: "multiple-choice",
+        prompt: "How many distinct arrangements can be made from the letters in STATISTICS?",
+        choices: ["50,400", "100,800", "151,200", "201,600"],
+        answer: 0,
+        explanation: "STATISTICS has 10 letters with S x3, T x3, I x2. Count is 10! / (3! x 3! x 2!) = 50,400."
+      }
+    ];
+
+    const questionsContainer = document.getElementById("questions");
+    const scoreValue = document.getElementById("score");
+    const answeredValue = document.getElementById("answered");
+    const summaryText = document.getElementById("summary-text");
+    const resetButton = document.getElementById("reset-btn");
+    const typeLabels = {
+      "multiple-choice": "Multiple Choice",
+      "true-false": "True/False",
+      "multi-select": "Multi-Select"
+    };
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+
+      questions.forEach((question, index) => {
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.style.animationDelay = `${index * 0.05}s`;
+
+        const inputType = question.type === "multi-select" ? "checkbox" : "radio";
+        const choicesMarkup = question.choices.map((choice, choiceIndex) => `
+          <label class="choice" data-question="${index}" data-choice="${choiceIndex}">
+            <input type="${inputType}" name="question-${index}" value="${choiceIndex}">
+            <span><strong>${String.fromCharCode(65 + choiceIndex)}.</strong> ${choice}</span>
+          </label>
+        `).join("");
+
+        const helper = question.type === "multi-select" ? "Select all that apply." : "Select one answer.";
+
+        card.innerHTML = `
+          <div class="question-head">
+            <div>
+              <div class="question-meta">
+                <span class="topic">${question.topic}</span>
+                <span class="type">${typeLabels[question.type]}</span>
+              </div>
+              <h2>${index + 1}. ${question.prompt}</h2>
+            </div>
+          </div>
+          <div class="choices">${choicesMarkup}</div>
+          <div class="feedback" id="feedback-${index}">${helper}</div>
+        `;
+
+        questionsContainer.appendChild(card);
+      });
+    }
+
+    function arraysMatch(a, b) {
+      if (a.length !== b.length) {
+        return false;
+      }
+      const sortedA = [...a].sort((x, y) => x - y);
+      const sortedB = [...b].sort((x, y) => x - y);
+      return sortedA.every((value, idx) => value === sortedB[idx]);
+    }
+
+    function getSelectedIndices(questionIndex) {
+      return Array.from(document.querySelectorAll(`input[name="question-${questionIndex}"]:checked`))
+        .map((input) => Number(input.value));
+    }
+
+    function updateScore() {
+      let answered = 0;
+      let correct = 0;
+
+      questions.forEach((question, index) => {
+        const selectedIndices = getSelectedIndices(index);
+        if (selectedIndices.length > 0) {
+          answered += 1;
+          if (question.type === "multi-select") {
+            if (arraysMatch(selectedIndices, question.answer)) {
+              correct += 1;
+            }
+          } else if (selectedIndices[0] === question.answer) {
+            correct += 1;
+          }
+        }
+      });
+
+      scoreValue.textContent = `${correct} / ${questions.length}`;
+      answeredValue.textContent = `${answered} / ${questions.length}`;
+
+      if (answered === questions.length) {
+        summaryText.textContent = `Completed. Final score: ${correct} out of ${questions.length}. Review any red feedback boxes, then reset if you want another pass.`;
+      } else {
+        summaryText.textContent = "Work through all twenty questions. You can change an answer at any time and the score will update automatically.";
+      }
+    }
+
+    function clearChoiceStyles(questionIndex) {
+      document.querySelectorAll(`[data-question="${questionIndex}"]`).forEach((label) => {
+        label.classList.remove("correct", "incorrect");
+      });
+    }
+
+    questionsContainer.addEventListener("change", (event) => {
+      const input = event.target;
+      if (input.tagName !== "INPUT") {
+        return;
+      }
+
+      const questionIndex = Number(input.name.replace("question-", ""));
+      const selectedChoice = Number(input.value);
+      const question = questions[questionIndex];
+      const feedback = document.getElementById(`feedback-${questionIndex}`);
+      const selectedIndices = getSelectedIndices(questionIndex);
+
+      clearChoiceStyles(questionIndex);
+
+      document.querySelectorAll(`[data-question="${questionIndex}"]`).forEach((label) => {
+        const choiceIndex = Number(label.dataset.choice);
+        if (question.type === "multi-select") {
+          if (question.answer.includes(choiceIndex)) {
+            label.classList.add("correct");
+          }
+        } else if (choiceIndex === question.answer) {
+          label.classList.add("correct");
+        }
+      });
+
+      if (selectedIndices.length === 0) {
+        feedback.className = "feedback";
+        feedback.textContent = question.type === "multi-select" ? "Select all that apply." : "Select one answer.";
+        updateScore();
+        return;
+      }
+
+      const isCorrect = question.type === "multi-select"
+        ? arraysMatch(selectedIndices, question.answer)
+        : selectedChoice === question.answer;
+
+      if (question.type === "multi-select") {
+        selectedIndices.forEach((choiceIndex) => {
+          if (!question.answer.includes(choiceIndex)) {
+            const selectedLabel = document.querySelector(`[data-question="${questionIndex}"][data-choice="${choiceIndex}"]`);
+            if (selectedLabel) {
+              selectedLabel.classList.add("incorrect");
+            }
+          }
+        });
+      } else if (!isCorrect) {
+        const selectedLabel = document.querySelector(`[data-question="${questionIndex}"][data-choice="${selectedChoice}"]`);
+        if (selectedLabel) {
+          selectedLabel.classList.add("incorrect");
+        }
+      }
+
+      if (isCorrect) {
+        feedback.className = "feedback correct";
+        feedback.textContent = `Correct. ${question.explanation}`;
+      } else {
+        if (question.type === "multi-select") {
+          const correctLetters = question.answer.map((idx) => String.fromCharCode(65 + idx)).join(", ");
+          feedback.className = "feedback incorrect";
+          feedback.textContent = `Not quite. ${question.explanation} Correct options: ${correctLetters}.`;
+        } else {
+          feedback.className = "feedback incorrect";
+          feedback.textContent = `Not quite. ${question.explanation}`;
+        }
+      }
+
+      updateScore();
+    });
+
+    resetButton.addEventListener("click", () => {
+      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((input) => {
+        input.checked = false;
+      });
+
+      document.querySelectorAll(".choice").forEach((label) => {
+        label.classList.remove("correct", "incorrect");
+      });
+
+      document.querySelectorAll(".feedback").forEach((feedback) => {
+        feedback.className = "feedback";
+      });
+      questions.forEach((question, index) => {
+        const feedback = document.getElementById(`feedback-${index}`);
+        if (feedback) {
+          feedback.textContent = question.type === "multi-select" ? "Select all that apply." : "Select one answer.";
+        }
+      });
+
+      updateScore();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuestions();
+    updateScore();
+  </script>
+</body>
+</html>
